@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>نظام إدارة مصنع الإطارات - ERP</title>
+
+  <!-- Bootstrap 5 RTL -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.rtl.min.css" />
+  <!-- Bootstrap Icons -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" />
+  <!-- Google Fonts Arabic -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;500;600;700;800;900&family=Tajawal:wght@300;400;500;700;800&display=swap" rel="stylesheet" />
+  <!-- Chart.js -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.2/dist/chart.umd.min.js"></script>
+  <!-- Custom CSS -->
+  <link rel="stylesheet" href="dashboard.css" />
+</head>
+<body class="light-mode" id="appBody">
+
+  <!-- ============================
+       TOP NAVBAR
+  ============================= -->
+  <nav class="top-navbar" id="topNavbar">
+    <div class="navbar-brand-area">
+      <!-- Mobile Toggle -->
+      <button class="btn sidebar-toggle-mobile me-2 d-lg-none" id="mobileSidebarToggle">
+        <i class="bi bi-list"></i>
+      </button>
+      <!-- Desktop Sidebar Collapse -->
+      <button class="btn sidebar-collapse-btn d-none d-lg-flex" id="sidebarCollapseBtn" title="طي القائمة الجانبية">
+        <i class="bi bi-layout-sidebar-reverse"></i>
+      </button>
+      <!-- Logo & Name -->
+      <div class="brand-logo">
+        <div class="logo-icon">
+          <i class="bi bi-circle-fill logo-outer"></i>
+          <i class="bi bi-circle logo-inner"></i>
+        </div>
+        <div class="brand-text">
+          <span class="brand-name">تايركورب ERP</span>
+          <span class="brand-sub">مصنع الإطارات المتحدة</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="navbar-center d-none d-md-flex">
+      <div class="global-search">
+        <i class="bi bi-search search-icon"></i>
+        <input type="text" placeholder="بحث سريع في النظام..." class="search-input" id="globalSearch" />
+        <span class="search-shortcut">Ctrl+K</span>
+      </div>
+    </div>
+
+    <div class="navbar-actions">
+      <!-- Dark Mode Toggle -->
+      <button class="nav-action-btn" id="darkModeToggle" title="تبديل الوضع المظلم">
+        <i class="bi bi-moon-stars-fill" id="darkModeIcon"></i>
+      </button>
+      <!-- Notifications -->
+      <button class="nav-action-btn position-relative" id="notifBtn" title="الإشعارات">
+        <i class="bi bi-bell-fill"></i>
+        <span class="badge-dot">7</span>
+      </button>
+      <!-- Messages -->
+      <button class="nav-action-btn position-relative" title="الرسائل">
+        <i class="bi bi-chat-dots-fill"></i>
+        <span class="badge-dot">3</span>
+      </button>
+      <!-- User -->
+      <div class="user-menu" id="userMenuToggle">
+        <div class="user-avatar">م</div>
+        <div class="user-info d-none d-md-block">
+          <span class="user-name">م. محمد العمري</span>
+          <span class="user-role">مدير المصنع</span>
+        </div>
+        <i class="bi bi-chevron-down user-caret"></i>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Notification Dropdown Panel -->
+  <div class="notif-panel" id="notifPanel">
+    <div class="notif-header">
+      <span>الإشعارات</span>
+      <button class="btn btn-sm btn-link">تعيين الكل كمقروء</button>
+    </div>
+    <div class="notif-list">
+      <div class="notif-item unread"><i class="bi bi-exclamation-triangle-fill text-warning"></i><div><strong>تنبيه مخزون</strong><p>المطاط الطبيعي أقل من الحد الأدنى (50 طن)</p><small>منذ 15 دقيقة</small></div></div>
+      <div class="notif-item unread"><i class="bi bi-gear-fill text-danger"></i><div><strong>عطل ماكينة</strong><p>ماكينة الفلكنة #3 تحتاج صيانة</p><small>منذ 1 ساعة</small></div></div>
+      <div class="notif-item unread"><i class="bi bi-cash-stack text-success"></i><div><strong>فاتورة جديدة</strong><p>شركة النيل للسيارات - 85,000 ج</p><small>منذ 2 ساعة</small></div></div>
+      <div class="notif-item"><i class="bi bi-person-fill text-info"></i><div><strong>طلب إجازة</strong><p>أحمد محمود - طلب إجازة سنوية 5 أيام</p><small>منذ 3 ساعات</small></div></div>
+      <div class="notif-item"><i class="bi bi-truck text-primary"></i><div><strong>شحنة واردة</strong><p>مورد المطاط - شحنة 200 طن متوقعة غداً</p><small>منذ 5 ساعات</small></div></div>
+    </div>
+    <div class="notif-footer"><a href="#">عرض كل الإشعارات</a></div>
+  </div>
+
+  <!-- ============================
+       LAYOUT WRAPPER
+  ============================= -->
+  <div class="app-layout" id="appLayout">
+
+    <!-- ============================
+         SIDEBAR
+    ============================= -->
+    <aside class="sidebar" id="mainSidebar">
+      <div class="sidebar-inner">
+
+        <!-- Sidebar Menu -->
+        <nav class="sidebar-nav" id="sidebarNav">
+          <ul class="nav-list" id="sidebarMenu">
+
+            <!-- لوحة التحكم -->
+            <li class="nav-item has-sub" data-section="dashboard">
+              <a class="nav-link active" href="#" data-section="dashboard">
+                <i class="bi bi-grid-1x2-fill nav-icon"></i>
+                <span class="nav-label">لوحة التحكم</span>
+                <i class="bi bi-chevron-left nav-arrow"></i>
+              </a>
+              <ul class="sub-menu show">
+                <li><a href="#" class="sub-link active" data-page="dashboard-overview"><i class="bi bi-speedometer2"></i> ملخص عام</a></li>
+                <li><a href="#" class="sub-link" data-page="dashboard-production-stats"><i class="bi bi-bar-chart-fill"></i> إحصائيات الإنتاج</a></li>
+                <li><a href="#" class="sub-link" data-page="dashboard-alerts"><i class="bi bi-exclamation-triangle-fill"></i> تنبيهات المصنع</a></li>
+                <li><a href="#" class="sub-link" data-page="dashboard-today"><i class="bi bi-calendar-check-fill"></i> أداء اليوم</a></li>
+              </ul>
+            </li>
+
+            <!-- المبيعات -->
+            <li class="nav-item has-sub" data-section="sales">
+              <a class="nav-link" href="#" data-section="sales">
+                <i class="bi bi-cart-fill nav-icon"></i>
+                <span class="nav-label">المبيعات</span>
+                <i class="bi bi-chevron-left nav-arrow"></i>
+              </a>
+              <ul class="sub-menu">
+                <li><a href="#" class="sub-link" data-page="sales-customers"><i class="bi bi-people-fill"></i> العملاء</a></li>
+                <li><a href="#" class="sub-link" data-page="sales-invoices"><i class="bi bi-receipt-cutoff"></i> الفواتير</a></li>
+                <li><a href="#" class="sub-link" data-page="sales-quotes"><i class="bi bi-file-earmark-text-fill"></i> عروض الأسعار</a></li>
+                <li><a href="#" class="sub-link" data-page="sales-payments"><i class="bi bi-credit-card-fill"></i> المدفوعات</a></li>
+                <li><a href="#" class="sub-link" data-page="sales-returns"><i class="bi bi-arrow-return-right"></i> المرتجعات</a></li>
+                <li><a href="#" class="sub-link" data-page="sales-reports"><i class="bi bi-graph-up-arrow"></i> تقارير المبيعات</a></li>
+              </ul>
+            </li>
+
+            <!-- المشتريات -->
+            <li class="nav-item has-sub" data-section="purchases">
+              <a class="nav-link" href="#" data-section="purchases">
+                <i class="bi bi-bag-fill nav-icon"></i>
+                <span class="nav-label">المشتريات</span>
+                <i class="bi bi-chevron-left nav-arrow"></i>
+              </a>
+              <ul class="sub-menu">
+                <li><a href="#" class="sub-link" data-page="purchases-suppliers"><i class="bi bi-truck"></i> الموردين</a></li>
+                <li><a href="#" class="sub-link" data-page="purchases-orders"><i class="bi bi-file-earmark-plus-fill"></i> أوامر الشراء</a></li>
+                <li><a href="#" class="sub-link" data-page="purchases-invoices"><i class="bi bi-receipt"></i> فواتير الشراء</a></li>
+                <li><a href="#" class="sub-link" data-page="purchases-returns"><i class="bi bi-arrow-counterclockwise"></i> المرتجعات</a></li>
+                <li><a href="#" class="sub-link" data-page="purchases-reports"><i class="bi bi-graph-down-arrow"></i> تقارير المشتريات</a></li>
+              </ul>
+            </li>
+
+            <!-- المخزون -->
+            <li class="nav-item has-sub" data-section="inventory">
+              <a class="nav-link" href="#" data-section="inventory">
+                <i class="bi bi-boxes nav-icon"></i>
+                <span class="nav-label">المخزون</span>
+                <i class="bi bi-chevron-left nav-arrow"></i>
+              </a>
+              <ul class="sub-menu">
+                <li><a href="#" class="sub-link" data-page="inventory-products"><i class="bi bi-circle-fill"></i> المنتجات</a></li>
+                <li><a href="#" class="sub-link" data-page="inventory-raws"><i class="bi bi-box-seam-fill"></i> الخامات</a></li>
+                <li><a href="#" class="sub-link" data-page="inventory-levels"><i class="bi bi-layers-fill"></i> مستويات المخزون</a></li>
+                <li><a href="#" class="sub-link" data-page="inventory-alerts"><i class="bi bi-exclamation-octagon-fill"></i> تنبيهات النقص</a></li>
+                <li><a href="#" class="sub-link" data-page="inventory-movement"><i class="bi bi-arrow-left-right"></i> حركة المخزون</a></li>
+                <li><a href="#" class="sub-link" data-page="inventory-barcode"><i class="bi bi-upc-scan"></i> الباركود</a></li>
+              </ul>
+            </li>
+
+            <!-- الإنتاج -->
+            <li class="nav-item has-sub" data-section="production">
+              <a class="nav-link" href="#" data-section="production">
+                <i class="bi bi-gear-wide-connected nav-icon"></i>
+                <span class="nav-label">الإنتاج</span>
+                <i class="bi bi-chevron-left nav-arrow"></i>
+              </a>
+              <ul class="sub-menu">
+                <li><a href="#" class="sub-link" data-page="production-orders"><i class="bi bi-clipboard2-check-fill"></i> أوامر الإنتاج</a></li>
+                <li><a href="#" class="sub-link" data-page="production-lines"><i class="bi bi-columns-gap"></i> خطوط الإنتاج</a></li>
+                <li><a href="#" class="sub-link" data-page="production-machines"><i class="bi bi-cpu-fill"></i> حالة الماكينات</a></li>
+                <li><a href="#" class="sub-link" data-page="production-daily"><i class="bi bi-calendar-day-fill"></i> الإنتاج اليومي</a></li>
+                <li><a href="#" class="sub-link" data-page="production-monthly"><i class="bi bi-calendar-month-fill"></i> الإنتاج الشهري</a></li>
+                <li><a href="#" class="sub-link" data-page="production-waste"><i class="bi bi-trash3-fill"></i> نسبة الهالك</a></li>
+                <li><a href="#" class="sub-link" data-page="production-quality"><i class="bi bi-patch-check-fill"></i> جودة الإنتاج</a></li>
+              </ul>
+            </li>
+
+            <!-- الخزينة -->
+            <li class="nav-item has-sub" data-section="treasury">
+              <a class="nav-link" href="#" data-section="treasury">
+                <i class="bi bi-safe2-fill nav-icon"></i>
+                <span class="nav-label">الخزينة</span>
+                <i class="bi bi-chevron-left nav-arrow"></i>
+              </a>
+              <ul class="sub-menu">
+                <li><a href="#" class="sub-link" data-page="treasury-vaults"><i class="bi bi-safe-fill"></i> الخزائن</a></li>
+                <li><a href="#" class="sub-link" data-page="treasury-transactions"><i class="bi bi-cash-coin"></i> الإيداع والسحب</a></li>
+                <li><a href="#" class="sub-link" data-page="treasury-transfers"><i class="bi bi-arrow-left-right"></i> التحويلات النقدية</a></li>
+                <li><a href="#" class="sub-link" data-page="treasury-log"><i class="bi bi-journal-text"></i> سجل العمليات</a></li>
+              </ul>
+            </li>
+
+            <!-- البنوك -->
+            <li class="nav-item has-sub" data-section="banks">
+              <a class="nav-link" href="#" data-section="banks">
+                <i class="bi bi-bank2 nav-icon"></i>
+                <span class="nav-label">البنوك</span>
+                <i class="bi bi-chevron-left nav-arrow"></i>
+              </a>
+              <ul class="sub-menu">
+                <li><a href="#" class="sub-link" data-page="banks-accounts"><i class="bi bi-credit-card-2-front-fill"></i> الحسابات البنكية</a></li>
+                <li><a href="#" class="sub-link" data-page="banks-transfers"><i class="bi bi-send-fill"></i> التحويلات</a></li>
+                <li><a href="#" class="sub-link" data-page="banks-statement"><i class="bi bi-file-earmark-ruled-fill"></i> كشف الحساب</a></li>
+                <li><a href="#" class="sub-link" data-page="banks-balances"><i class="bi bi-coin"></i> أرصدة البنوك</a></li>
+              </ul>
+            </li>
+
+            <!-- الموارد البشرية -->
+            <li class="nav-item has-sub" data-section="hr">
+              <a class="nav-link" href="#" data-section="hr">
+                <i class="bi bi-person-badge-fill nav-icon"></i>
+                <span class="nav-label">الموارد البشرية</span>
+                <i class="bi bi-chevron-left nav-arrow"></i>
+              </a>
+              <ul class="sub-menu">
+                <li><a href="#" class="sub-link" data-page="hr-employees"><i class="bi bi-people-fill"></i> الموظفين</a></li>
+                <li><a href="#" class="sub-link" data-page="hr-attendance"><i class="bi bi-fingerprint"></i> الحضور والانصراف</a></li>
+                <li><a href="#" class="sub-link" data-page="hr-salaries"><i class="bi bi-cash-stack"></i> الرواتب</a></li>
+                <li><a href="#" class="sub-link" data-page="hr-leaves"><i class="bi bi-calendar2-x-fill"></i> الإجازات</a></li>
+                <li><a href="#" class="sub-link" data-page="hr-advances"><i class="bi bi-currency-dollar"></i> السلف</a></li>
+                <li><a href="#" class="sub-link" data-page="hr-performance"><i class="bi bi-star-fill"></i> تقييم الأداء</a></li>
+              </ul>
+            </li>
+
+            <!-- دفتر الأستاذ -->
+            <li class="nav-item has-sub" data-section="ledger">
+              <a class="nav-link" href="#" data-section="ledger">
+                <i class="bi bi-journal-bookmark-fill nav-icon"></i>
+                <span class="nav-label">دفتر الأستاذ</span>
+                <i class="bi bi-chevron-left nav-arrow"></i>
+              </a>
+              <ul class="sub-menu">
+                <li><a href="#" class="sub-link" data-page="ledger-entries"><i class="bi bi-pencil-square"></i> القيود اليومية</a></li>
+                <li><a href="#" class="sub-link" data-page="ledger-general"><i class="bi bi-book-fill"></i> دفتر الأستاذ العام</a></li>
+                <li><a href="#" class="sub-link" data-page="ledger-trial-balance"><i class="bi bi-balance-scale"></i> ميزان المراجعة</a></li>
+                <li><a href="#" class="sub-link" data-page="ledger-receivables"><i class="bi bi-arrow-down-circle-fill"></i> الحسابات المدينة</a></li>
+                <li><a href="#" class="sub-link" data-page="ledger-payables"><i class="bi bi-arrow-up-circle-fill"></i> الحسابات الدائنة</a></li>
+                <li><a href="#" class="sub-link" data-page="ledger-customer-statement"><i class="bi bi-person-lines-fill"></i> كشف حساب عميل</a></li>
+                <li><a href="#" class="sub-link" data-page="ledger-supplier-statement"><i class="bi bi-truck"></i> كشف حساب مورد</a></li>
+                <li><a href="#" class="sub-link" data-page="ledger-financial-reports"><i class="bi bi-pie-chart-fill"></i> التقارير المالية</a></li>
+              </ul>
+            </li>
+
+            <!-- التقارير -->
+            <li class="nav-item has-sub" data-section="reports">
+              <a class="nav-link" href="#" data-section="reports">
+                <i class="bi bi-file-earmark-bar-graph-fill nav-icon"></i>
+                <span class="nav-label">التقارير</span>
+                <i class="bi bi-chevron-left nav-arrow"></i>
+              </a>
+              <ul class="sub-menu">
+                <li><a href="#" class="sub-link" data-page="reports-sales"><i class="bi bi-graph-up"></i> تقارير المبيعات</a></li>
+                <li><a href="#" class="sub-link" data-page="reports-production"><i class="bi bi-bar-chart-line-fill"></i> تقارير الإنتاج</a></li>
+                <li><a href="#" class="sub-link" data-page="reports-inventory"><i class="bi bi-clipboard-data-fill"></i> تقارير المخزون</a></li>
+                <li><a href="#" class="sub-link" data-page="reports-profits"><i class="bi bi-currency-exchange"></i> تقارير الأرباح</a></li>
+                <li><a href="#" class="sub-link" data-page="reports-employees"><i class="bi bi-person-video3"></i> تقارير الموظفين</a></li>
+                <li><a href="#" class="sub-link" data-page="reports-export"><i class="bi bi-download"></i> تصدير PDF / Excel</a></li>
+              </ul>
+            </li>
+
+            <!-- الإعدادات -->
+            <li class="nav-item has-sub" data-section="settings">
+              <a class="nav-link" href="#" data-section="settings">
+                <i class="bi bi-sliders nav-icon"></i>
+                <span class="nav-label">الإعدادات</span>
+                <i class="bi bi-chevron-left nav-arrow"></i>
+              </a>
+              <ul class="sub-menu">
+                <li><a href="#" class="sub-link" data-page="settings-users"><i class="bi bi-person-gear"></i> المستخدمين</a></li>
+                <li><a href="#" class="sub-link" data-page="settings-roles"><i class="bi bi-shield-lock-fill"></i> الصلاحيات</a></li>
+                <li><a href="#" class="sub-link" data-page="settings-factory"><i class="bi bi-building-gear"></i> إعدادات المصنع</a></li>
+                <li><a href="#" class="sub-link" data-page="settings-taxes"><i class="bi bi-percent"></i> الضرائب</a></li>
+                <li><a href="#" class="sub-link" data-page="settings-currencies"><i class="bi bi-currency-dollar"></i> العملات</a></li>
+              </ul>
+            </li>
+
+          </ul>
+        </nav>
+
+        <!-- Sidebar Footer -->
+        <div class="sidebar-footer">
+          <div class="system-status">
+            <span class="status-dot online"></span>
+            <span class="status-text">النظام يعمل بكفاءة</span>
+          </div>
+          <div class="sidebar-version">الإصدار 3.7.2</div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Mobile Overlay -->
+    <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+    <!-- ============================
+         MAIN CONTENT
+    ============================= -->
+    <main class="main-content" id="mainContent">
+      <!-- Breadcrumb -->
+      <div class="breadcrumb-bar" id="breadcrumbBar">
+        <nav aria-label="breadcrumb">
+          <ol class="breadcrumb mb-0" id="breadcrumbList">
+            <li class="breadcrumb-item"><a href="#">الرئيسية</a></li>
+            <li class="breadcrumb-item active" id="breadcrumbActive">لوحة التحكم</li>
+          </ol>
+        </nav>
+        <div class="page-title" id="pageTitle">ملخص عام</div>
+      </div>
+
+      <!-- Dynamic Content Area -->
+      <div class="content-area" id="contentArea">
+        <!-- Content is rendered here by JavaScript -->
+      </div>
+    </main>
+  </div>
+
+  <!-- Bootstrap JS -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+  <!-- App JS -->
+  <script src="app.js"></script>
+</body>
+</html>
